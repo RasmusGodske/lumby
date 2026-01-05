@@ -13,7 +13,7 @@ pip install lumby
 Or install from source:
 
 ```bash
-git clone https://github.com/yourorg/lumby.git
+git clone https://github.com/RasmusGodske/lumby.git
 cd lumby
 pip install -e .
 ```
