@@ -13,8 +13,8 @@ from lumby.services import CommandExecutor, ConfigLoader, DiagnosisService, Prom
 
 def get_default_prompt_path() -> Path:
     """Get the path to the default prompt template."""
-    # The prompts directory is in the package root
-    return Path(__file__).parent.parent.parent / "prompts" / "default.md"
+    # The prompts directory is inside the package
+    return Path(__file__).parent / "prompts" / "default.md"
 
 
 def parse_args(argv: list[str]) -> tuple[Namespace, list[str]]:
@@ -29,8 +29,16 @@ def parse_args(argv: list[str]) -> tuple[Namespace, list[str]]:
     Returns:
         Tuple of (parsed args namespace, command list)
     """
-    # Find the '--' separator
-    if "--" in argv:
+    # Handle --help and --version before separator logic
+    if "--help" in argv or "-h" in argv:
+        # Let argparse handle help
+        lumby_args = ["--help"]
+        command = []
+    elif "--version" in argv:
+        print("lumby 0.1.1")
+        raise SystemExit(0)
+    elif "--" in argv:
+        # Find the '--' separator
         separator_idx = argv.index("--")
         lumby_args = argv[:separator_idx]
         command = argv[separator_idx + 1 :]

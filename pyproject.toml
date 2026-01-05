@@ -1,6 +1,6 @@
 [project]
 name = "lumby"
-version = "0.1.0"
+version = "0.1.1"
 description = "Smart command wrapper with AI-powered failure diagnosis"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -69,7 +69,6 @@ packages = ["src/lumby"]
 [tool.hatch.build.targets.sdist]
 include = [
     "/src",
-    "/prompts",
     "/README.md",
     "/LICENSE",
 ]
