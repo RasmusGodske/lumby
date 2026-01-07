@@ -1,6 +1,9 @@
 """Diagnosis service using Claude Agent SDK."""
 
 import time
+import uuid
+from collections.abc import AsyncIterator
+from typing import Any
 
 from claude_agent_sdk import (
     AssistantMessage,
@@ -35,6 +38,22 @@ class DiagnosisService:
         """
         self._prompt_renderer = prompt_renderer
         self._logger = logger
+
+    @staticmethod
+    async def _create_streaming_prompt(prompt: str) -> AsyncIterator[dict[str, Any]]:
+        """
+        Create a streaming prompt from a string.
+
+        Using streaming mode passes the prompt via stdin instead of
+        command-line arguments, avoiding OS argument size limits.
+        """
+        session_id = str(uuid.uuid4())
+        yield {
+            "type": "user",
+            "message": {"role": "user", "content": prompt},
+            "parent_tool_use_id": None,
+            "session_id": session_id,
+        }
 
     async def diagnose(self, result: CommandResult, config: Config) -> DiagnosisResult:
         """
@@ -73,13 +92,15 @@ class DiagnosisService:
             allowed_tools=self.ALLOWED_TOOLS,
         )
 
-        # Run diagnosis
+        # Run diagnosis using streaming mode to avoid OS argument size limits.
+        # Streaming mode passes the prompt via stdin instead of command-line args.
         diagnosis_texts: list[str] = []
         input_tokens = 0
         output_tokens = 0
 
         try:
-            async for message in query(prompt=prompt, options=agent_options):
+            streaming_prompt = self._create_streaming_prompt(prompt)
+            async for message in query(prompt=streaming_prompt, options=agent_options):
                 if isinstance(message, AssistantMessage):
                     for block in message.content:
                         if isinstance(block, TextBlock):
